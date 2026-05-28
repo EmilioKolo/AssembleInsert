@@ -259,7 +259,8 @@ def assemble_and_extract_insertion_contig(
 
 
 def create_visualizations(contig_fa: str, read_fastq: str, out_dir: str,
-                          threads: int, insert_name: str, plot: bool = True):
+                          threads: int, insert_name: str, output_prefix: str,
+                          plot: bool = True):
     """
     Align extracted reads to the assembled contig, produce:
       - sorted, indexed BAM (reads_vs_contig.bam)
@@ -269,7 +270,7 @@ def create_visualizations(contig_fa: str, read_fastq: str, out_dir: str,
     """
     # Align reads to the contig
     bam_out = os.path.join(out_dir, "reads_vs_contig.bam")
-    bam_sorted = os.path.join(out_dir, "reads_vs_contig_sorted.bam")
+    bam_sorted = f"{output_prefix}_reads_vs_contig.bam"
     # minimap2 -> samtools sort
     with open(bam_sorted, "wb") as fout:
         p1 = subprocess.Popen(["minimap2", "-t", str(threads), "-ax", "map-ont", contig_fa, read_fastq],
@@ -284,7 +285,7 @@ def create_visualizations(contig_fa: str, read_fastq: str, out_dir: str,
     subprocess.run(["samtools", "index", bam_sorted], check=True)
 
     # Coverage bedgraph using samtools depth
-    bedgraph_path = os.path.join(out_dir, "coverage.bedgraph")
+    bedgraph_path = f"{output_prefix}_coverage.bedgraph"
     with open(bedgraph_path, "w") as bg:
         # samtools depth -a prints all positions, 0 coverage included
         subprocess.run(["samtools", "depth", "-a", bam_sorted], stdout=bg, check=True)
@@ -299,7 +300,7 @@ def create_visualizations(contig_fa: str, read_fastq: str, out_dir: str,
 
     # Plot coverage if possible and requested
     if plot and MATPLOTLIB_AVAILABLE:
-        plot_path = os.path.join(out_dir, "coverage_plot.pdf")
+        plot_path = f"{output_prefix}_coverage_plot.pdf"
         try:
             positions = range(1, len(depths) + 1)
             plt.figure(figsize=(10, 3))
@@ -383,9 +384,11 @@ def main():
             contig_len = len(contig_rec.seq)
 
             # Create visualizations
+            output_prefix = str(outdir / site_id)   # e.g. results/ChrC_116331_+
             bam_out, bedgraph_out, mean_cov = create_visualizations(
                 contig_fa, str(read_fq), str(site_dir), args.threads,
-                args.insert_name, plot=not args.no_plots
+                args.insert_name, output_prefix=output_prefix,
+                plot=not args.no_plots
             )
             summary_rows.append({
                 "SiteID": site_id,
