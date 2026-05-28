@@ -7,6 +7,7 @@ Wrapper tool to assemble an insertion into a genome
 Python libraries
 * Biopython
 * Pysam
+* Matplotlib
 
 External tools
 * Minimap2
