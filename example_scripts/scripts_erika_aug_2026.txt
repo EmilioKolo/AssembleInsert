@@ -1,0 +1,34 @@
+
+### High
+python find_insertion_sites.py \
+    -g ./data/C_glabrata_CBS138_current_chromosomes.fasta \
+    -i ./data/FRT-NAT-FRT-degGFP.fasta \
+    -f 50000 \
+    -t 6 \
+    -o ./output/high_trim_strict_min3 \
+    --insert-name gfp \
+    --min-support 3 \
+    ../FASTQtoBAM/output/1_trim_strict/S467GS_3_High_trimmed.fastq
+
+### Intermediate
+python find_insertion_sites.py \
+    -g ./data/C_glabrata_CBS138_current_chromosomes.fasta \
+    -i ./data/FRT-NAT-FRT-degGFP.fasta \
+    -f 50000 \
+    -t 6 \
+    -o ./output/intermediate_trim_strict_min3 \
+    --insert-name gfp \
+    --min-support 3 \
+    ../FASTQtoBAM/output/1_trim_strict/S467GS_2_Intermediate_trimmed.fastq
+
+### Low
+python find_insertion_sites.py \
+    -g ./data/C_glabrata_CBS138_current_chromosomes.fasta \
+    -i ./data/FRT-NAT-FRT-degGFP.fasta \
+    -f 50000 \
+    -t 6 \
+    -o ./output/low_trim_strict_min3 \
+    --insert-name gfp \
+    --min-support 3 \
+    ../FASTQtoBAM/output/1_trim_strict/S467GS_1_Low_trimmed.fastq
+
